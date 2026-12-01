@@ -1,157 +1,132 @@
 === Open Icons for ACF (Lite) ===
 Contributors: davidbuilds
-Tags: acf, icons, svg, heroicons, custom fields
-Author URI: https://inovomedia.co.uk
-Plugin URI: https://acfopenicons.com
+Tags: acf, custom-fields, icons, svg, icon-picker
 Requires at least: 5.8
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A beautiful icon picker field for Advanced Custom Fields using Heroicons. Pick from 324 hand-crafted SVG icons.
+An icon picker field for Advanced Custom Fields. Search 324 Heroicons inside the field; PHP writes the SVG into your markup.
 
 == Description ==
 
-Open Icons for ACF (Lite) adds a custom field type to Advanced Custom Fields (ACF) that lets you select and display SVG icons from the Heroicons library. All 324 icons are bundled with the plugin — no external downloads required.
+Open Icons adds one field type to Advanced Custom Fields: an icon picker. This is the free edition, with the complete Heroicons set and no licence to manage.
 
-**Features:**
+You search for an icon in the field, pick a colour, and `get_openicon()` writes the SVG into your template. All 324 Heroicons are bundled with the plugin, so nothing is fetched at runtime and nothing lands in the media library.
 
-* **324 Heroicons** - Beautiful, hand-crafted SVG icons by the makers of Tailwind CSS
-* **Color palette** - Define up to 3 color tokens and apply them to icons
-* **Bundled locally** - All icons are included in the plugin, no external requests needed
-* **Clean output** - Simple `get_openicon()` helper function for displaying icons
-* **ACF block friendly** - Use Open Icons fields inside ACF blocks and Gutenberg workflows
-* **Sanitised SVGs** - All icons are sanitised for security
+= What gets stored =
 
-**How it works:**
+The field value is an array: which library, which version, which icon, which colour token, and the SVG markup itself.
 
-1. Add an "Open Icons" field to your ACF field group
-2. Select an icon and color from the beautiful picker interface
-3. Display the icon in your theme using the `get_openicon()` function
+No attachment. No media library row. Nothing for an editor to delete by accident. And because the markup is in the field, the value comes through the REST API with everything else — a headless frontend can print it without resolving anything.
 
-**Display icons in your theme:**
+= What reaches the browser =
 
-`php
-<?php
-$icon = get_field('your_icon_field');
-get_openicon($icon, ['size' => 24, 'class' => 'my-icon']);
-?>
-`
+Nothing. The SVG is written by PHP before the page is sent. No script, no stylesheet, no icon font, no CDN request. The picker's own assets load in the admin only.
 
-**Want more icons?**
+= Search that forgives your typing =
 
-[Open Icons for ACF Premium](https://acfopenicons.com) unlocks:
+Type in the field and the whole library filters as you go. The match is an ordered subsequence with up to three inserted characters, so `calendr` finds `calendar` and `arw` finds every arrow.
 
-* **Lucide Icons** - 1,500+ icons
-* **Tabler Icons** - 5,200+ icons
-* **Custom Icons** - Add your own set of icons
-* Icon migration tools when switching providers
-* Priority support
+Icons you choose often and icons you chose most recently sit above the full grid, so the ones you actually use are one click away. The grid itself renders in windows, so scrolling 324 icons stays smooth.
+
+= Colour, defined once =
+
+Set up to three colour tokens under ACF → Open Icons: a label and a hex for each. Editors pick a token, not a hex, so the palette stays yours. Pass a `color` at render time when you need to override it.
+
+= Works where ACF works =
+
+It is an ordinary ACF field type. Field groups, options pages, repeaters, flexible content and the REST API read it the way they read anything else.
+
+= The icons =
+
+Heroicons by the Tailwind CSS team, MIT licensed. The full 24px outline set — 324 icons — bundled with the plugin. They stroke `currentColor` by default, so an icon inherits your text colour unless you give it one.
+
+= Displaying an icon =
+
+    <?php
+    $icon = get_field( 'feature_icon' );
+
+    get_openicon( $icon, [
+        'size'  => 32,
+        'class' => 'card__icon',
+    ] );
+
+Which outputs:
+
+    <svg class="card__icon" width="32" height="32" viewBox="0 0 24 24" fill="none">…</svg>
+
+= Open Icons Pro =
+
+Pro adds two more libraries — Lucide (1,500 icons) and Tabler (5,200) — your own uploaded SVG sets, and a tool for remapping icons when you switch library. Same field, same picker, more to pick from.
+
+Details at [acfopenicons.com](https://acfopenicons.com). This plugin is free, stays free, and does not expire.
 
 == Installation ==
 
-1. Upload the `open-icons-acf` folder to the `/wp-content/plugins/` directory
-2. Activate the plugin through the 'Plugins' menu in WordPress
-3. Ensure you have Advanced Custom Fields installed and activated
-4. Create a new field with the "Open Icons" type
+1. Install Advanced Custom Fields (free or Pro) and activate it.
+2. Install Open Icons from Plugins → Add New, or upload the `open-icons-acf` folder to `/wp-content/plugins/`.
+3. Activate Open Icons.
+4. Add a field to any field group and choose the **Open Icons** type.
+
+Colour tokens live under ACF → Open Icons.
 
 == Frequently Asked Questions ==
 
-= Does this plugin require ACF? =
+= Do I need ACF Pro? =
 
-Yes, Open Icons for ACF (Lite) requires Advanced Custom Fields (free or Pro) to be installed and activated.
-
-= Can I use this with ACF PRO? =
-
-Absolutely! Open Icons for ACF (Lite) works with both the free version of ACF and ACF PRO.
-
-= Can I have both Lite and Premium versions active? =
-
-No. The plugin will automatically prevent you from activating both versions simultaneously to avoid conflicts.
+No. Open Icons works with ACF free and ACF Pro. You need ACF installed and activated, nothing else.
 
 = How do I display an icon in my theme? =
 
-Use the `get_openicon()` function:
+With `get_openicon()`:
 
-`php
-$icon = get_field('icon');
-get_openicon($icon, ['size' => 24, 'class' => 'my-icon']);
-`
+    $icon = get_field( 'icon' );
+    get_openicon( $icon, [ 'size' => 24, 'class' => 'my-icon' ] );
 
-= Can I use Open Icons inside ACF blocks? =
+It echoes by default. Pass `'echo' => false` to get the markup back as a string.
 
-Yes. Register your block with `acf_register_block_type()`, attach a field group with an Open Icons field (for example `feature_icon`), and render it in your callback.
+= Can I set the colour at render time? =
 
-    add_action('acf/init', function () {
-        if (! function_exists('acf_register_block_type')) {
-            return;
-        }
+Yes. Pass a hex and it overrides the stored token:
 
-        acf_register_block_type([
-            'name'            => 'openicon-feature',
-            'title'           => __('Feature with Icon', 'open-icons-acf'),
-            'description'     => __('Feature item with an Open Icons field and text.', 'open-icons-acf'),
-            'render_callback' => 'openicons_render_feature_block',
-            'category'        => 'widgets',
-            'icon'            => 'star-filled',
-            'keywords'        => ['icon', 'feature', 'open icons'],
-            'supports'        => ['align' => ['wide', 'full'], 'anchor' => true, 'jsx' => true],
-        ]);
-    });
+    get_openicon( $icon, [ 'color' => '#4f46e5' ] );
 
-    function openicons_render_feature_block($block): void {
-        $icon  = get_field('feature_icon');
-        $title = (string) (get_field('feature_title') ?: '');
+Leave it out and the icon uses the colour token chosen in the field.
 
-        echo '<article class="oi-feature">';
+= Does it slow the site down? =
 
-        if ($icon) {
-            get_openicon($icon, ['size' => 24, 'class' => 'oi-feature__icon']);
-        }
+No. The SVG is rendered by PHP into your markup. Nothing is enqueued on the frontend — no script, no stylesheet, no font file, no external request.
 
-        if ($title !== '') {
-            echo '<h3>' . esc_html($title) . '</h3>';
-        }
+= Can I use it with headless WordPress? =
 
-        echo '</article>';
-    }
+Yes. The field value is an array that includes the SVG markup, so it comes through the REST API with your other fields and your frontend prints it directly.
 
-= Can I change the icon color dynamically? =
+= What happens to my icons if I deactivate the plugin? =
 
-Yes! Pass a `color` parameter:
-
-`php
-get_openicon($icon, ['color' => '#ff0000']);
-`
+The SVG is stored in your field data, so the markup survives. `get_openicon()` does not, so your templates will stop rendering until the plugin is active again.
 
 = What icons are included? =
 
-The Lite version includes the full Heroicons library (324 icons). For access to Lucide (1,500+ icons) and Tabler (5,200+ icons), consider upgrading to Premium.
+The complete Heroicons 24px outline set: 324 icons, MIT licensed, bundled with the plugin. Lucide (1,500 icons) and Tabler (5,200) are in [Pro](https://acfopenicons.com).
 
-== Development ==
+= Can I run this alongside Open Icons Pro? =
 
-The `src/` directory contains the uncompiled React/TypeScript source code for the admin UI components.
-
-Source code is available on GitHub:
-https://github.com/davidosull/open-icons-acf-lite.git
-
-To build from source:
-
-1. Clone the repository
-2. Run `npm install`
-3. Run `npm run build`
-
-This will bundle the Heroicons SVGs into `assets/icons/` and compile the TypeScript/React source into `assets/build/`.
+No, and you do not need to — Pro contains everything here. If both are present, only one will activate and WordPress will tell you which.
 
 == Screenshots ==
 
-1. The icon picker modal with search and color selection
-2. Icon field in the WordPress editor
-3. Settings page with color palette configuration
+1. The picker, open on the full Heroicons library, with the Accent token applied
+2. Search that forgives your typing: calendr finds calendar-days
+3. The field in context, on a category screen, with an icon chosen
+4. Colour tokens under ACF → Open Icons
 
 == Changelog ==
+
+= 1.0.5 =
+* Rewrote the plugin listing: clearer description, corrected code examples.
 
 = 1.0.4 =
 * Confirmed compatibility with WordPress 7.0.
@@ -160,15 +135,34 @@ This will bundle the Heroicons SVGs into `assets/icons/` and compile the TypeScr
 * Release packaging fix.
 
 = 1.0.2 =
-* Improved icon picker browsing with a search-first layout and a dedicated "Browse all icons" action.
-* Added a "Common Icons" section that learns from usage frequency and recency to surface frequently selected icons.
-* Upgraded picker rendering with virtualised grid loading for smoother performance when browsing large icon lists.
-* Improved keyboard and scroll behaviour across recent, common, and full icon lists.
+* Search-first picker layout with a dedicated "Browse all icons" action.
+* Added a Common Icons section that surfaces the icons you choose most.
+* Virtualised the icon grid for smoother scrolling through large libraries.
+* Improved keyboard and scroll behaviour across the recent, common and full lists.
 
 = 1.0.1 =
-* Compatibility update for Pro migration release.
-* Added explicit conflict detection support for renamed Pro plugin paths and constants.
+* Compatibility update for the Pro migration release.
+* Conflict detection for renamed Pro plugin paths and constants.
 
 = 1.0.0 =
-* Initial release of Open Icons for ACF (Lite).
-* **Breaking:** Renamed public helper function from `openicon_open_icon()` to `get_openicon()`. Update any theme templates that reference the old function name.
+* First release.
+* Breaking: the helper is now `get_openicon()`, not `openicon_open_icon()`. Update any template that calls the old name.
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+The render helper is now `get_openicon()`. Update any template calling `openicon_open_icon()` before updating.
+
+== Development ==
+
+The `src/` directory holds the uncompiled React and TypeScript for the admin UI.
+
+Source: https://github.com/davidosull/open-icons-acf-lite
+
+To build:
+
+1. Clone the repository
+2. `npm install`
+3. `npm run build`
+
+This bundles the Heroicons SVGs into `assets/icons/` and compiles `src/` into `assets/build/`.

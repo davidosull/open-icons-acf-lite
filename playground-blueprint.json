@@ -1,0 +1,33 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "preferredVersions": {
+    "php": "8.2",
+    "wp": "latest"
+  },
+  "login": true,
+  "steps": [
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "advanced-custom-fields"
+      }
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "open-icons-acf"
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/oi-demo.php",
+      "data": "<?php\n/* Demo helper for listing screenshots. Not shipped. */\nadd_action('admin_init', function () {\n    $u = get_current_user_id();\n    if (!$u) { return; }\n    update_user_meta($u, 'wp_persisted_preferences', [\n        'core'           => ['isComplementaryAreaVisible' => false],\n        'core/edit-post' => ['welcomeGuide' => false, 'fullscreenMode' => false],\n    ]);\n});\nadd_action('admin_init', function () {\n    if (!isset($_GET['oi_go'])) { return; }\n    $pid = (int) get_option('oi_demo_post_id');\n    if ($pid) {\n        $q = isset($_GET['oi_demo']) ? '&oi_demo=' . sanitize_key($_GET['oi_demo']) : '';\n        wp_safe_redirect(admin_url('post.php?post=' . $pid . '&action=edit' . $q));\n        exit;\n    }\n});\nadd_action('admin_footer', function () {\n    if (!isset($_GET['oi_demo'])) { return; }\n    $what = sanitize_key($_GET['oi_demo']);\n    if (!in_array($what, ['picker','browse','search','field'], true)) { return; }\n    ?>\n\n    <script>\n    (function () {\n      var what = <?php echo json_encode($what); ?>;\n      function waitFor(sel, cb, max) {\n        var n = 0, t = setInterval(function () {\n          n++;\n          var el = document.querySelector(sel);\n          if (el) { clearInterval(t); cb(el); }\n          else if (n > (max || 160)) { clearInterval(t); }\n        }, 250);\n      }\n      function byText(tag, text) {\n        var all = document.querySelectorAll(tag);\n        for (var i = 0; i < all.length; i++) {\n          if (all[i].textContent.trim() === text) { return all[i]; }\n        }\n        return null;\n      }\n      function setValue(input, value) {\n        var set = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;\n        set.call(input, value);\n        input.dispatchEvent(new Event('input', { bubbles: true }));\n      }\n      if (what === 'field') {\n        waitFor('[data-openicon-open]', function (btn) {\n          var all = document.querySelectorAll('button, [role=\"button\"]');\n          for (var i = 0; i < all.length; i++) {\n            if (/Meta Boxes/.test(all[i].textContent) || /meta box/i.test(all[i].getAttribute('aria-label') || '')) {\n              all[i].click();\n              break;\n            }\n          }\n          setTimeout(function () {\n            var f = document.querySelector('.openicon-field');\n            if (f) { f.scrollIntoView({ block: 'center' }); }\n          }, 900);\n        });\n        return;\n      }\n      waitFor('[data-openicon-open]', function (btn) {\n        setTimeout(function () {\n          btn.click();\n          if (what === 'picker') { return; }\n          setTimeout(function () {\n            if (what === 'browse') {\n              var b = byText('button', 'Browse all icons');\n              if (b) { b.click(); }\n            } else if (what === 'search') {\n              var i = document.querySelector('input[name=\"icon-search\"]');\n              if (i) { setValue(i, 'calendr'); }\n            }\n          }, 1200);\n        }, 600);\n      });\n    })();\n    </script>\n\n    <?php\n});\n"
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php \nrequire_once '/wordpress/wp-load.php';\n\nif (function_exists('acf_import_field_group')) {\n    acf_import_field_group([\n        'key'    => 'group_oi_demo',\n        'title'  => 'Page Header',\n        'fields' => [[\n            'key'            => 'field_oi_feature_icon',\n            'label'          => 'Feature icon',\n            'name'           => 'feature_icon',\n            'type'           => 'open_icons',\n            'instructions'   => 'Shown beside the page title.',\n            'use_last_color' => 1,\n        ]],\n        'location' => [\n            [['param' => 'post_type', 'operator' => '==', 'value' => 'post']],\n            [['param' => 'taxonomy',  'operator' => '==', 'value' => 'category']],\n        ],\n        'menu_order' => 0,\n        'position'   => 'normal',\n        'style'      => 'default',\n        'active'     => true,\n    ]);\n}\n\n$existing = get_page_by_path('pricing-that-scales', OBJECT, 'post');\nif (!$existing) {\n    $pid = wp_insert_post([\n        'post_type'    => 'post',\n        'post_status'  => 'draft',\n        'post_title'   => 'Pricing that scales with you',\n        'post_name'    => 'pricing-that-scales',\n        'post_content' => '<!-- wp:paragraph --><p>Three plans, no seat counting.</p><!-- /wp:paragraph -->',\n    ]);\n    $svg_path = WP_PLUGIN_DIR . '/open-icons-acf/assets/icons/rocket-launch.svg';\n    $svg = file_exists($svg_path) ? file_get_contents($svg_path) : '';\n    if ($svg) {\n        $svg = str_replace('stroke=\"currentColor\"', 'stroke=\"#4F46E5\"', $svg);\n    }\n    update_field('field_oi_feature_icon', [\n        'provider'   => 'heroicons',\n        'version'    => 'latest',\n        'iconKey'    => 'rocket-launch',\n        'colorToken' => 'C',\n        'svg'        => $svg,\n    ], $pid);\n    update_option('oi_demo_post_id', $pid);\n}\n\nupdate_option('openicon_settings', [\n    'activeProvider' => 'heroicons',\n    'palette' => [\n        ['token' => 'A', 'label' => 'Ink',    'hex' => '#18181b'],\n        ['token' => 'B', 'label' => 'Muted',  'hex' => '#71717a'],\n        ['token' => 'C', 'label' => 'Accent', 'hex' => '#4f46e5'],\n    ],\n    'defaultToken' => 'A',\n]);\n\n$svg2_path = WP_PLUGIN_DIR . '/open-icons-acf/assets/icons/sparkles.svg';\n$svg2 = file_exists($svg2_path) ? file_get_contents($svg2_path) : '';\nif ($svg2) { $svg2 = str_replace('stroke=\"currentColor\"', 'stroke=\"#4F46E5\"', $svg2); }\nif ($svg2) {\n    update_field('field_oi_feature_icon', [\n        'provider' => 'heroicons', 'version' => 'latest',\n        'iconKey'  => 'sparkles', 'colorToken' => 'C', 'svg' => $svg2,\n    ], 'category_1');\n}\n"
+    }
+  ]
+}
