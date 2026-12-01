@@ -1,4 +1,4 @@
-=== Open Icons for ACF (Lite) ===
+=== Open Icons – SVG Icon Picker Field for ACF ===
 Contributors: davidbuilds
 Tags: acf, custom-fields, icons, svg, icon-picker
 Requires at least: 5.8

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Plugin Name: Open Icons for ACF (Lite)
+ * Plugin Name: Open Icons – SVG Icon Picker Field for ACF
  * Plugin URI:  https://acfopenicons.com
  * Description: An icon picker field for Advanced Custom Fields. Search 324 Heroicons inside the field; PHP writes the SVG into your markup.
  * Version: 1.0.5
@@ -38,7 +38,7 @@ function openicon_activation_check() {
     if (is_plugin_active($pro_slug)) {
       deactivate_plugins(plugin_basename(__FILE__));
       wp_die(
-        esc_html__('Open Icons for ACF (Lite) cannot be activated while Open Icons for ACF (Pro) is active. Please deactivate the Pro version first.', 'open-icons-acf'),
+        esc_html__('The free version of Open Icons cannot be activated while Open Icons Pro is active. Deactivate Pro first.', 'open-icons-acf'),
         esc_html__('Plugin Activation Error', 'open-icons-acf'),
         ['back_link' => true]
       );
@@ -62,7 +62,7 @@ function openicon_runtime_conflict_check() {
 
     add_action('admin_notices', function () {
       echo '<div class="notice notice-error"><p>';
-      echo esc_html__('Open Icons for ACF (Lite) has been deactivated because Open Icons for ACF (Pro) is active. Only one version can be active at a time.', 'open-icons-acf');
+      echo esc_html__('The free version of Open Icons has been deactivated because Open Icons Pro is active. Only one can run at a time.', 'open-icons-acf');
       echo '</p></div>';
     });
 
